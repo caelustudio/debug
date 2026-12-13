@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bug 反馈中心 · Caelus Studio</title>
+<meta name="description" content="向 Caelus Studio 反馈产品 Bug，查看处理进度与修复状态。">
+<link rel="icon" href="https://www.caelus.top/favicon.ico">
+<link rel="stylesheet" href="https://www.caelus.top/fonts/opposans40/result.css">
+<link rel="stylesheet" href="assets/bug.css?v=20261213">
+<script>(function(){var t=localStorage.getItem('theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);})();</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="https://www.caelus.top/">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
+      <span>Caelus Studio <small>Bug 反馈中心</small></span>
+    </a>
+    <span class="header-spacer"></span>
+    <div id="authArea" style="display:flex;align-items:center;gap:8px">
+      <button class="header-btn" id="loginBtn">Star ID 登录</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Bug 反馈中心</h1>
+    <p>遇到问题？提交给工作室，处理进度和修复状态都在这里公开透明地追踪。所有反馈对所有人可见。</p>
+    <div class="hero-stats">
+      <div class="hstat"><b id="statTotal">—</b><span>条反馈</span></div>
+      <div class="hstat"><b id="statFixed">—</b><span>已修复</span></div>
+      <div class="hstat"><b>Star ID</b><span>登录提交</span></div>
+    </div>
+  </section>
+
+  <div class="toolbar" id="filters"></div>
+
+  <div class="grid" id="grid">
+    <div class="loading"><div class="spinner"></div>正在加载反馈…</div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    © 2026 Caelus Studio · 反馈中心 · <a href="https://www.caelus.top/">返回主站</a> · <a href="https://news.caelus.top/">新闻中心</a>
+  </div>
+</footer>
+
+<script src="assets/bug.js?v=20261213"></script>
+</body>
+</html>
