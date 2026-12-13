@@ -131,16 +131,48 @@
   }
 
   /* ---------- 主题 ---------- */
+  function applyFavicon(theme) {
+    var d = q('#faviconDark'), l = q('#faviconLight');
+    if (d) d.removeAttribute('media');
+    if (l) l.removeAttribute('media');
+    if (d) d.disabled = theme !== 'dark';
+    if (l) l.disabled = theme === 'dark';
+  }
   (function () {
     var t = localStorage.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', t);
+    applyFavicon(t);
   })();
   function toggleTheme() {
     var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     var next = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
+    applyFavicon(next);
     try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
   }
+
+  /* ---------- 圆形鼠标指针 ---------- */
+  (function () {
+    var cursor = q('#customCursor');
+    if (!cursor || window.matchMedia('(pointer: coarse)').matches) return;
+    document.addEventListener('mousemove', function (e) {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      cursor.style.opacity = '1';
+    });
+    document.addEventListener('mousedown', function () { cursor.classList.add('clicked'); });
+    document.addEventListener('mouseup', function () { cursor.classList.remove('clicked'); });
+    document.addEventListener('mouseleave', function () { cursor.style.opacity = '0'; });
+    document.addEventListener('mouseenter', function () { cursor.style.opacity = '1'; });
+    document.addEventListener('mouseover', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('a, button, input, textarea, select, label, .card')) cursor.classList.add('hover');
+    });
+    document.addEventListener('mouseout', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('a, button, input, textarea, select, label, .card')) cursor.classList.remove('hover');
+    });
+  })();
 
   /* ---------- 渲染头部登录态 ---------- */
   function renderAuth() {
