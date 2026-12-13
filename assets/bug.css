@@ -109,6 +109,20 @@ button, input, textarea, select { font-family: inherit; }
 .brand-mark svg { width: 16px; height: 16px; }
 .brand small { color: var(--text-muted); font-weight: 400; font-size: .76rem; margin-left: 2px; }
 .header-spacer { flex: 1; }
+/* 圆形图标按钮（主题 / 语言，照 setups 截图的描边圆钮样式） */
+.header-tools { display: inline-flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 50%; flex: none;
+  display: inline-grid; place-items: center;
+  border: 1px solid var(--border-card);
+  background: var(--input-bg);
+  color: var(--text-secondary);
+  font-size: .8rem; font-weight: 500; line-height: 1;
+  cursor: none; padding: 0; transition: .16s;
+}
+.icon-btn:hover { border-color: var(--accent-line); color: var(--text-primary); background: var(--hover-bg); }
+.icon-btn svg { width: 17px; height: 17px; display: block; }
+.lang-btn { min-width: 34px; padding: 0 6px; }
 .header-btn {
   border: 1px solid var(--border-card); background: var(--input-bg); color: var(--text-secondary);
   border-radius: 9px; padding: 8px 14px; font-size: .84rem; cursor: pointer; transition: .16s;
