@@ -29,7 +29,7 @@
       tabEmail: '邮箱登录', email: '邮箱', password: '密码', pwdPlaceholder: '输入密码',
       loginAction: '登录', fillEmailPwd: '请填写邮箱和密码', logging: '正在登录…',
       okAccount: 'OK 账号', xinghuanAccount: '星环设计', fillMsg: '请先登录 Star ID 再提交反馈',
-      myAccount: '我的账号', submitFeedback: '提交反馈', logoutTitle: '退出登录', logout: '退出',
+      myAccount: '我的账号', submitFeedback: '提交反馈', logoutTitle: '退出登录', logout: '退出', accountCenter: '账号中心',
       filterAll: '全部', filterAllStatus: '全部状态',
       stPending: '未受理', stFixed: '已修复', stWontfix: '不修复',
       viewGrid: '卡片', viewList: '列表',
@@ -66,7 +66,7 @@
       tabEmail: '郵箱登入', email: '郵箱', password: '密碼', pwdPlaceholder: '輸入密碼',
       loginAction: '登入', fillEmailPwd: '請填寫郵箱和密碼', logging: '正在登入…',
       okAccount: 'OK 帳號', xinghuanAccount: '星環設計', fillMsg: '請先登入 Star ID 再提交回饋',
-      myAccount: '我的帳號', submitFeedback: '提交回饋', logoutTitle: '登出', logout: '登出',
+      myAccount: '我的帳號', submitFeedback: '提交回饋', logoutTitle: '登出', logout: '登出', accountCenter: '帳號中心',
       filterAll: '全部', filterAllStatus: '全部狀態',
       stPending: '未受理', stFixed: '已修復', stWontfix: '不修復',
       viewGrid: '卡片', viewList: '列表',
@@ -103,7 +103,7 @@
       tabEmail: 'Email', email: 'Email', password: 'Password', pwdPlaceholder: 'Enter password',
       loginAction: 'Sign in', fillEmailPwd: 'Please enter email and password', logging: 'Signing in…',
       okAccount: 'OK Account', xinghuanAccount: 'Star Ring', fillMsg: 'Please sign in with Star ID before submitting',
-      myAccount: 'My account', submitFeedback: 'Submit bug', logoutTitle: 'Sign out', logout: 'Sign out',
+      myAccount: 'My account', submitFeedback: 'Submit bug', logoutTitle: 'Sign out', logout: 'Sign out', accountCenter: 'Account center',
       filterAll: 'All', filterAllStatus: 'All status',
       stPending: 'Pending', stFixed: 'Fixed', stWontfix: "Won't fix",
       viewGrid: 'Cards', viewList: 'List',
@@ -346,12 +346,32 @@
     var box = q('#authArea'); if (!box) return;
     if (state.me) {
       var av = state.me.avatar ? '<img class="avatar-sm" src="' + esc(state.me.avatar) + '" alt="">' : '';
-      box.innerHTML = '<span style="display:inline-flex;align-items:center;gap:7px">' + av +
-        '<span>' + esc(state.me.nickname || state.me.starId || t('myAccount')) + '</span></span>' +
-        '<button class="header-btn primary" id="newBtnTop">+ ' + esc(t('submitFeedback')) + '</button>' +
-        '<button class="header-btn" id="logoutBtn" title="' + esc(t('logoutTitle')) + '">' + esc(t('logout')) + '</button>';
+      box.innerHTML =
+        '<div class="user-menu" id="userMenu">' +
+          '<button class="user-trigger" id="userTrigger" aria-haspopup="true" aria-expanded="false">' + av +
+            '<span>' + esc(state.me.nickname || state.me.starId || t('myAccount')) + '</span>' +
+            '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>' +
+          '</button>' +
+          '<div class="user-dropdown" id="userDropdown">' +
+            '<a class="user-dropdown-item" href="https://www.caelus.top/account/" target="_blank" rel="noopener">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>' +
+              '<span>' + esc(t('accountCenter')) + '</span>' +
+            '</a>' +
+            '<button class="user-dropdown-item" id="logoutBtn">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>' +
+              '<span>' + esc(t('logout')) + '</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<button class="header-btn primary" id="newBtnTop">+ ' + esc(t('submitFeedback')) + '</button>';
       q('#newBtnTop').addEventListener('click', openSubmit);
       q('#logoutBtn').addEventListener('click', logout);
+      var trigger = q('#userTrigger');
+      trigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = q('#userMenu').classList.toggle('open');
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
     } else {
       box.innerHTML = '<button class="header-btn primary" id="loginBtn">' + esc(t('loginCta')) + '</button>';
       q('#loginBtn').addEventListener('click', function () { openLogin(); });
@@ -550,6 +570,14 @@
     var tb = q('#themeBtn'), lb = q('#langBtn');
     if (tb) tb.addEventListener('click', toggleTheme);
     if (lb) lb.addEventListener('click', cycleLang);
+    // 点击页面其他区域关闭头像下拉菜单
+    document.addEventListener('click', function (e) {
+      var menu = q('#userMenu');
+      if (menu && menu.classList.contains('open') && !menu.contains(e.target)) {
+        menu.classList.remove('open');
+        var tr = q('#userTrigger'); if (tr) tr.setAttribute('aria-expanded', 'false');
+      }
+    });
     renderThemeIcon();
     handleReturn().then(function () { return refreshMe(); }).then(function () { loadBugs(); });
   }

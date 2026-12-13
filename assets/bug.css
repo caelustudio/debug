@@ -134,6 +134,38 @@ button, input, textarea, select { font-family: inherit; }
 .header-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .header-btn.primary:hover { filter: brightness(1.08); }
 .avatar-sm { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: var(--avatar-bg); }
+/* ===== 头像下拉菜单 ===== */
+.user-menu { position: relative; display: inline-flex; }
+.user-trigger {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 8px 4px 4px; border-radius: 18px;
+  background: var(--input-bg); border: 1px solid var(--border-color);
+  color: var(--text-primary); font-size: .88rem; cursor: inherit;
+  line-height: 1; transition: border-color .15s, background .15s;
+}
+.user-trigger:hover { border-color: var(--accent-line); background: var(--hover-bg); }
+.user-trigger .chevron { width: 14px; height: 14px; color: var(--text-muted); transition: transform .18s; }
+.user-menu.open .user-trigger .chevron { transform: rotate(180deg); }
+.user-dropdown {
+  position: absolute; top: calc(100% + 8px); right: 0; min-width: 168px;
+  background: var(--bg-elevated); border: 1px solid var(--border-card);
+  border-radius: 12px; box-shadow: var(--shadow-pop);
+  padding: 6px; z-index: 200;
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .16s, transform .16s, visibility .16s;
+}
+.user-menu.open .user-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+.user-dropdown-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 11px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--text-secondary); font-size: .86rem; text-align: left;
+  text-decoration: none; cursor: inherit; transition: background .15s, color .15s;
+}
+.user-dropdown-item:hover { background: var(--hover-bg); color: var(--text-primary); }
+.user-dropdown-item svg { width: 16px; height: 16px; flex: none; color: var(--text-muted); }
+.user-dropdown-item#logoutBtn:hover { color: var(--danger); }
+.user-dropdown-item#logoutBtn:hover svg { color: var(--danger); }
+.user-dropdown-item + .user-dropdown-item { border-top: 1px solid var(--border-color); border-radius: 0 0 8px 8px; margin-top: 2px; padding-top: 11px; }
 
 /* hero */
 .hero { padding: 46px 0 26px; }
