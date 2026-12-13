@@ -28,7 +28,7 @@
       loginSub: '登录后即可提交 Bug 反馈、查看处理进度。没有 Star ID 也可用 OK / GitSource 账号直接登录或注册。',
       tabEmail: '邮箱登录', email: '邮箱', password: '密码', pwdPlaceholder: '输入密码',
       loginAction: '登录', fillEmailPwd: '请填写邮箱和密码', logging: '正在登录…',
-      okAccount: 'OK 账号', fillMsg: '请先登录 Star ID 再提交反馈',
+      okAccount: 'OK 账号', xinghuanAccount: '星环设计', fillMsg: '请先登录 Star ID 再提交反馈',
       myAccount: '我的账号', submitFeedback: '提交反馈', logoutTitle: '退出登录', logout: '退出',
       filterAll: '全部', filterAllStatus: '全部状态',
       stPending: '未受理', stFixed: '已修复', stWontfix: '不修复',
@@ -65,7 +65,7 @@
       loginSub: '登入後即可提交 Bug 回饋、查看處理進度。沒有 Star ID 也可用 OK / GitSource 帳號直接登入或註冊。',
       tabEmail: '郵箱登入', email: '郵箱', password: '密碼', pwdPlaceholder: '輸入密碼',
       loginAction: '登入', fillEmailPwd: '請填寫郵箱和密碼', logging: '正在登入…',
-      okAccount: 'OK 帳號', fillMsg: '請先登入 Star ID 再提交回饋',
+      okAccount: 'OK 帳號', xinghuanAccount: '星環設計', fillMsg: '請先登入 Star ID 再提交回饋',
       myAccount: '我的帳號', submitFeedback: '提交回饋', logoutTitle: '登出', logout: '登出',
       filterAll: '全部', filterAllStatus: '全部狀態',
       stPending: '未受理', stFixed: '已修復', stWontfix: '不修復',
@@ -102,7 +102,7 @@
       loginSub: 'Sign in to submit bug reports and track progress. No Star ID? Use OK / GitSource to sign in or register directly.',
       tabEmail: 'Email', email: 'Email', password: 'Password', pwdPlaceholder: 'Enter password',
       loginAction: 'Sign in', fillEmailPwd: 'Please enter email and password', logging: 'Signing in…',
-      okAccount: 'OK Account', fillMsg: 'Please sign in with Star ID before submitting',
+      okAccount: 'OK Account', xinghuanAccount: 'Star Ring', fillMsg: 'Please sign in with Star ID before submitting',
       myAccount: 'My account', submitFeedback: 'Submit bug', logoutTitle: 'Sign out', logout: 'Sign out',
       filterAll: 'All', filterAllStatus: 'All status',
       stPending: 'Pending', stFixed: 'Fixed', stWontfix: "Won't fix",
@@ -211,19 +211,24 @@
     try { sessionStorage.setItem('bug_return', location.pathname + location.search); } catch (e) {}
     location.href = API + '/api/auth/gitsource/start?next=' + encodeURIComponent(location.origin + '/');
   }
+  function xhsStart() {
+    try { sessionStorage.setItem('bug_return', location.pathname + location.search); } catch (e) {}
+    location.href = API + '/api/auth/xinghuan/start?next=' + encodeURIComponent(location.origin + '/');
+  }
   function handleReturn() {
     var sp = new URLSearchParams(location.search);
-    var code = sp.get('ok_code'), gscode = sp.get('gs_code');
-    var err = sp.get('ok_error') || sp.get('gs_error');
+    var code = sp.get('ok_code'), gscode = sp.get('gs_code'), xhscode = sp.get('xhs_code');
+    var err = sp.get('ok_error') || sp.get('gs_error') || sp.get('xhs_error');
     function clean() {
       var u = new URL(location.href);
-      ['ok_code', 'ok_error', 'ok_new', 'gs_code', 'gs_error', 'gs_new'].forEach(function (k) { u.searchParams.delete(k); });
+      ['ok_code', 'ok_error', 'ok_new', 'gs_code', 'gs_error', 'gs_new', 'xhs_code', 'xhs_error', 'xhs_new'].forEach(function (k) { u.searchParams.delete(k); });
       history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);
     }
     if (err) { return Promise.resolve({ error: decodeURIComponent(err) }); }
     var path = null, body = null;
     if (code) { path = '/api/auth/ok/session'; body = { code: code }; }
     else if (gscode) { path = '/api/auth/gitsource/session'; body = { code: gscode }; }
+    else if (xhscode) { path = '/api/auth/xinghuan/session'; body = { code: xhscode }; }
     if (!path) return Promise.resolve(null);
     return api(path, body).then(function (d) {
       if (d && d.ok && d.token) { setToken(d.token); state.me = d.user || null; }
@@ -247,8 +252,9 @@
         '<div class="modal-actions"><button class="btn primary" id="lgSubmit">' + esc(t('loginAction')) + '</button></div>' +
       '</div>' +
       '<div class="social-row">' +
-        '<button class="social-btn" id="okBtn"><img src="https://forum.caelus.top/assets/ok-logo.png" alt=""> ' + esc(t('okAccount')) + '</button>' +
-        '<button class="social-btn" id="gsBtn"><img src="https://forum.caelus.top/assets/gitsource.svg" alt=""> GitSource</button>' +
+        '<button class="social-btn" id="okBtn"><span class="ok-ico">OK</span> ' + esc(t('okAccount')) + '</button>' +
+        '<button class="social-btn" id="gsBtn"><img class="gslogo" src="assets/gitsource.svg?v=20261213b" alt=""> GitSource</button>' +
+        '<button class="social-btn" id="xhsBtn"><svg class="xhs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3.4" transform="rotate(-30 12 12)"/><circle cx="18.5" cy="7.5" r="1.6" fill="currentColor" stroke="none"/></svg> ' + esc(t('xinghuanAccount')) + '</button>' +
       '</div>' +
     '</div>';
     document.body.appendChild(wrap);
@@ -267,6 +273,7 @@
     q('#lgPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
     q('#okBtn').addEventListener('click', okStart);
     q('#gsBtn').addEventListener('click', gsStart);
+    q('#xhsBtn').addEventListener('click', xhsStart);
     setTimeout(function () { q('#lgEmail') && q('#lgEmail').focus(); }, 50);
   }
   function onLogin() { loadBugs(); }
