@@ -30,6 +30,7 @@
       loginAction: '登录', fillEmailPwd: '请填写邮箱和密码', logging: '正在登录…',
       okAccount: 'OK 账号', xinghuanAccount: '星环设计', fillMsg: '请先登录 Star ID 再提交反馈',
       myAccount: '我的账号', submitFeedback: '提交反馈', logoutTitle: '退出登录', logout: '退出', accountCenter: '账号中心',
+      myFeedback: '我的反馈', close: '关闭', emptyMine: '你还没有提交过反馈。点右上角「提交反馈」提第一条吧。',
       filterAll: '全部', filterAllStatus: '全部状态',
       stPending: '未受理', stFixed: '已修复', stWontfix: '不修复',
       viewGrid: '卡片', viewList: '列表',
@@ -67,6 +68,7 @@
       loginAction: '登入', fillEmailPwd: '請填寫郵箱和密碼', logging: '正在登入…',
       okAccount: 'OK 帳號', xinghuanAccount: '星環設計', fillMsg: '請先登入 Star ID 再提交回饋',
       myAccount: '我的帳號', submitFeedback: '提交回饋', logoutTitle: '登出', logout: '登出', accountCenter: '帳號中心',
+      myFeedback: '我的回饋', close: '關閉', emptyMine: '你還沒有提交過回饋。點右上角「提交回饋」提第一條吧。',
       filterAll: '全部', filterAllStatus: '全部狀態',
       stPending: '未受理', stFixed: '已修復', stWontfix: '不修復',
       viewGrid: '卡片', viewList: '列表',
@@ -104,6 +106,7 @@
       loginAction: 'Sign in', fillEmailPwd: 'Please enter email and password', logging: 'Signing in…',
       okAccount: 'OK Account', xinghuanAccount: 'Star Ring', fillMsg: 'Please sign in with Star ID before submitting',
       myAccount: 'My account', submitFeedback: 'Submit bug', logoutTitle: 'Sign out', logout: 'Sign out', accountCenter: 'Account center',
+      myFeedback: 'My reports', close: 'Close', emptyMine: 'You haven\'t submitted any reports yet. Click "Submit bug" to post the first one.',
       filterAll: 'All', filterAllStatus: 'All status',
       stPending: 'Pending', stFixed: 'Fixed', stWontfix: "Won't fix",
       viewGrid: 'Cards', viewList: 'List',
@@ -180,7 +183,7 @@
   }
   function authBody(extra) { var b = extra || {}; b.token = token(); return b; }
 
-  var state = { me: null, type: '', status: '', view: 'grid', bugs: [], types: [] };
+  var state = { me: null, type: '', status: '', view: 'grid', bugs: [], types: [], mineOnly: false };
 
   /* ---------- 登录 ---------- */
   function refreshMe() {
@@ -353,6 +356,10 @@
             '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>' +
           '</button>' +
           '<div class="user-dropdown" id="userDropdown">' +
+            '<button class="user-dropdown-item' + (state.mineOnly ? ' active' : '') + '" id="mineBtn">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' +
+              '<span>' + esc(t('myFeedback')) + '</span>' +
+            '</button>' +
             '<a class="user-dropdown-item" href="https://www.caelus.top/account/" target="_blank" rel="noopener">' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>' +
               '<span>' + esc(t('accountCenter')) + '</span>' +
@@ -371,6 +378,13 @@
         e.stopPropagation();
         var open = q('#userMenu').classList.toggle('open');
         trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      q('#mineBtn').addEventListener('click', function () {
+        state.mineOnly = !state.mineOnly;
+        q('#userMenu').classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+        renderBugs();
+        updateStats();
       });
     } else {
       box.innerHTML = '<button class="header-btn primary" id="loginBtn">' + esc(t('loginCta')) + '</button>';
@@ -429,15 +443,23 @@
     });
   }
   function updateStats() {
-    var s = q('#statTotal'); if (s) s.textContent = state.bugs.length;
-    var fixed = state.bugs.filter(function (b) { return b.status === 'fixed'; }).length;
+    var list = state.bugs;
+    if (state.mineOnly && state.me) {
+      list = list.filter(function (b) { return b.starId && state.me.starId === b.starId; });
+    }
+    var s = q('#statTotal'); if (s) s.textContent = list.length;
+    var fixed = list.filter(function (b) { return b.status === 'fixed'; }).length;
     var f = q('#statFixed'); if (f) f.textContent = fixed;
   }
   function renderBugs() {
     var grid = q('#grid'); if (!grid) return;
-    if (!state.bugs.length) { grid.className = 'grid'; grid.innerHTML = '<div class="empty">' + esc(t('emptyList')) + '</div>'; return; }
+    var list = state.bugs;
+    if (state.mineOnly && state.me) {
+      list = list.filter(function (b) { return b.starId && state.me.starId && b.starId === state.me.starId; });
+    }
+    if (!list.length) { grid.className = 'grid'; grid.innerHTML = '<div class="empty">' + esc(state.mineOnly ? t('emptyMine') : t('emptyList')) + '</div>'; return; }
     grid.className = 'grid' + (state.view === 'list' ? ' list' : '');
-    grid.innerHTML = state.bugs.map(function (b) {
+    grid.innerHTML = list.map(function (b) {
       var thumb = b.firstImage ? '<img class="card-thumb" src="' + esc(b.firstImage) + '" alt="" loading="lazy">' : '';
       var mine = state.me && b.starId && state.me.starId === b.starId ? '<span class="card-mine">' + esc(t('mine')) + '</span>' : '';
       var body = '<div class="card-body"><div class="card-top">' +
@@ -479,9 +501,38 @@
         (imgs ? '<div class="detail-imgs">' + imgs + '</div>' : '') + fix;
       q('[data-close]', wrap).addEventListener('click', function () { wrap.remove(); });
       qa('.detail-imgs img', wrap).forEach(function (im) {
-        im.addEventListener('click', function () { window.open(im.src, '_blank'); });
+        im.classList.add('zoomable');
+        im.addEventListener('click', function () { openLightbox(im.src); });
       });
     });
+  }
+
+  /* ---------- 截图灯箱 ---------- */
+  var lightboxEl = null;
+  function ensureLightbox() {
+    if (lightboxEl) return lightboxEl;
+    var lb = document.createElement('div');
+    lb.className = 'lightbox'; lb.id = 'lightbox';
+    lb.innerHTML =
+      '<button class="lb-close" id="lbClose" aria-label="' + esc(t('close')) + '">&times;</button>' +
+      '<img class="lb-img" id="lbImg" alt="">';
+    document.body.appendChild(lb);
+    lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); });
+    q('#lbClose', lb).addEventListener('click', closeLightbox);
+    lightboxEl = lb;
+    return lb;
+  }
+  function openLightbox(src) {
+    var lb = ensureLightbox();
+    q('#lbImg', lb).src = src;
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    if (!lightboxEl) return;
+    lightboxEl.classList.remove('open');
+    q('#lbImg', lightboxEl).src = '';
+    document.body.style.overflow = '';
   }
 
   /* ---------- 提交 ---------- */
@@ -570,6 +621,8 @@
     var tb = q('#themeBtn'), lb = q('#langBtn');
     if (tb) tb.addEventListener('click', toggleTheme);
     if (lb) lb.addEventListener('click', cycleLang);
+    // ESC 关闭截图灯箱
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
     // 点击页面其他区域关闭头像下拉菜单
     document.addEventListener('click', function (e) {
       var menu = q('#userMenu');

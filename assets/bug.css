@@ -303,3 +303,30 @@ footer a { color: var(--accent); }
   .grid.list .card-foot { width: auto; }
   .modal-box { padding: 20px; }
 }
+
+/* ===== 截图灯箱 ===== */
+.detail-imgs img.zoomable { cursor: inherit; }
+.lightbox {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,.88);
+  display: grid; place-items: center; padding: 40px;
+  opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s;
+}
+.lightbox.open { opacity: 1; visibility: visible; }
+.lb-img {
+  max-width: 96vw; max-height: 92vh; object-fit: contain;
+  border-radius: 10px; box-shadow: 0 20px 70px rgba(0,0,0,.7);
+  transform: scale(.96); transition: transform .2s;
+}
+.lightbox.open .lb-img { transform: scale(1); }
+.lb-close {
+  position: absolute; top: 22px; right: 28px;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1);
+  color: #fff; font-size: 26px; line-height: 1; cursor: inherit;
+  display: grid; place-items: center; transition: background .15s;
+}
+.lb-close:hover { background: rgba(255,255,255,.2); }
+/* 我的反馈按钮激活态 */
+.user-dropdown-item.active { color: var(--accent); background: var(--accent-soft); }
+.user-dropdown-item.active svg { color: var(--accent); }
